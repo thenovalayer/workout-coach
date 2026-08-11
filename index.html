@@ -1377,7 +1377,12 @@ const ANATOMY_ART={           /* exercise name -> asset slug (a=start, b=end) */
   "Deadlift":"deadlift",
   "Bent-Over Row":"bent-over-row",
   "One-Arm Row":"one-arm-row",
-  "Pullovers (Lat Focus)":"pullovers-lat"
+  "Pullovers (Lat Focus)":"pullovers-lat",
+  /* Wed · Shoulders */
+  "Overhead Press":"overhead-press",
+  "Lateral Raises":"lateral-raises",
+  "Upright Row":"upright-row",
+  "Rear Delt Fly":"rear-delt-fly"
 };
 const ANATOMY=Object.fromEntries(Object.entries(ANATOMY_ART).map(([n,s])=>
   [n,{a:`assets/${s}-a.jpeg`,b:`assets/${s}-b.jpeg`}]));
