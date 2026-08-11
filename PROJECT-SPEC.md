@@ -109,12 +109,15 @@ and does integration.
 approved deadlift lockout and used for every generation, so the same person appears in all
 art. Full character prompt + the short per-exercise prompt format are in `AI-ART-PROMPT-KIT.md`.
 
-**Progress — 9 of 28 exercises done and wired (2026-07-24):**
+**Progress — 13 of 28 exercises done, wired and LIVE (2026-08-11):**
+- ✅ **Wed · Shoulders (4):** overhead-press, lateral-raises, upright-row, rear-delt-fly
+  (a/b order correct as delivered)
+
 - ✅ **Mon · Chest (5):** flat-bench-press, incline-bench-press, decline-bench-press,
   dumbbell-flyes, pullovers
 - ✅ **Tue · Back (4):** deadlift (regenerated with the character), bent-over-row,
   one-arm-row, pullovers-lat
-- ⬜ Remaining 19: Wed Shoulders (4), Thu Arms (5), Fri Legs (5), Sat Core (5)
+- ⬜ Remaining 15: Thu Arms (5), Fri Legs (5), Sat Core (5)
 - Wired via the `ANATOMY_ART` name→slug map in `index.html`; all verified loading, all
   defaulting to the Anatomy view, console clean.
 
