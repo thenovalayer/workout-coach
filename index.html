@@ -1366,9 +1366,21 @@ function pose3(ex,p){
 }
 /* v7 pilot: AI anatomy illustrations (two camera-matched poses, crossfaded).
    Only exercises listed here have art; the rest keep 3D/2D. */
-const ANATOMY={
-  "Deadlift":{a:"assets/deadlift-a.jpeg",b:"assets/deadlift-b.jpeg"}
+const ANATOMY_ART={           /* exercise name -> asset slug (a=start, b=end) */
+  /* Mon · Chest */
+  "Flat Bench Press":"flat-bench-press",
+  "Incline Bench Press":"incline-bench-press",
+  "Decline Bench Press":"decline-bench-press",
+  "Dumbbell Flyes":"dumbbell-flyes",
+  "Pullovers":"pullovers",
+  /* Tue · Back */
+  "Deadlift":"deadlift",
+  "Bent-Over Row":"bent-over-row",
+  "One-Arm Row":"one-arm-row",
+  "Pullovers (Lat Focus)":"pullovers-lat"
 };
+const ANATOMY=Object.fromEntries(Object.entries(ANATOMY_ART).map(([n,s])=>
+  [n,{a:`assets/${s}-a.jpeg`,b:`assets/${s}-b.jpeg`}]));
 function hasAnatomy(ex){return !!ANATOMY[ex.n]}
 function viewsFor(ex){const v=[];if(hasAnatomy(ex))v.push("anatomy");v.push("3d","2d");return v}
 function curView(ex){

@@ -105,8 +105,31 @@ and does integration.
   3D mannequin remains the fallback for any not-yet-arted exercise.
 - **Decided:** AI stills **replace** the demos (mannequin → fallback), confirmed after pilot.
 
-**Pilot status:** Deadlift `assets/deadlift-a.jpeg` (hinge) + `-b.jpeg` (lockout) generated,
-approved, wired, verified on `v7-anatomy`. Looks excellent — blue glow, dark bg blends in.
+**Character consistency SOLVED:** a Google Flow **character/avatar** is now created from the
+approved deadlift lockout and used for every generation, so the same person appears in all
+art. Full character prompt + the short per-exercise prompt format are in `AI-ART-PROMPT-KIT.md`.
+
+**Progress — 9 of 28 exercises done and wired (2026-07-24):**
+- ✅ **Mon · Chest (5):** flat-bench-press, incline-bench-press, decline-bench-press,
+  dumbbell-flyes, pullovers
+- ✅ **Tue · Back (4):** deadlift (regenerated with the character), bent-over-row,
+  one-arm-row, pullovers-lat
+- ⬜ Remaining 19: Wed Shoulders (4), Thu Arms (5), Fri Legs (5), Sat Core (5)
+- Wired via the `ANATOMY_ART` name→slug map in `index.html`; all verified loading, all
+  defaulting to the Anatomy view, console clean.
+
+**⚠️ IMPORT LESSON — a/b order:** 6 of the first 9 pairs arrived with `-a` and `-b`
+reversed (the `-a` file held the *end* position), which would play every rep backwards.
+They were swapped on import. **Always verify `-a` = start/stretched, `-b` = end/contracted
+before committing new art.**
+
+**Known issues (non-blocking, deferred):**
+- Every image carries a Gemini ✨ watermark bottom-right. **Decision 2026-07-24: leave them
+  for now** (the ANATOMY toggle pill covers most of it). A batch right-edge crop is the fix
+  if it ever bothers us.
+- `decline-bench-press` reads as an *incline* (head raised, mid-chest glow) and looks too
+  similar to the incline pair — regenerate with "head positioned lower than the hips, torso
+  angled downward" added to the prompt.
 
 **Prompts:** full paste-ready per-exercise prompts live in `AI-ART-PROMPT-KIT.md`
 (and are being delivered in chat day-by-day on request). File checklist lists all 27
