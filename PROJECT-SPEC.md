@@ -5,7 +5,7 @@
 > in progress, and what's parked. Read this first in any new session instead of
 > reconstructing context from chat. Keep it updated when decisions change.
 >
-> **Last updated:** 2026-07-08 (v6 live, v7 anatomy illustrations in progress)
+> **Last updated:** 2026-08-11 (v7.1 live — anatomy art for Chest, Back & Shoulders)
 
 ---
 
@@ -52,8 +52,9 @@ Shared as a link; testers reached via WhatsApp.
 | v4 | shipped | **Capsule-body** SVG demos: tapered limbs/torso, bar-path guides, ghost start pose, phase labels, working-muscle glow. |
 | v5 | shipped | Real **3D mannequin** (three.js r170) for all 28 exercises as a progressive enhancement. 2D/3D toggle, jointed rig reusing the 2D pose data, equipment meshes, muscle glow, 3D traces, phase labels, workout-mode support, battery-aware loop. SVG stays default + fallback. |
 | v5.1 | shipped | Realism polish: **tempo-true reps** (slow eccentric by goal), level-held equipment, mannequin breathing, ACES tone mapping + rim light + procedural tile floor. |
-| **v6** | **LIVE** | **Fuel** nutrition card per training day: weight + veg/non-veg in settings, goal-tuned pre/post-workout guidance, bodyweight-scaled protein/carb grams, avoid list, big-muscle-day note (Tue/Fri), not-medical-advice disclaimer. No calorie math. |
-| v7 | in progress (branch `v7-anatomy`, NOT deployed) | **AI anatomy illustrations** replacing the demos — see §6. Deadlift pilot built & approved. |
+| v6 | shipped | **Fuel** nutrition card per training day: weight + veg/non-veg in settings, goal-tuned pre/post-workout guidance, bodyweight-scaled protein/carb grams, avoid list, big-muscle-day note (Tue/Fri), not-medical-advice disclaimer. No calorie math. |
+| v7 | shipped 2026-08-11 | **AI anatomy illustrations** — new "Anatomy" demo view: character-locked AI art, two camera-matched poses crossfaded, muscle glow in the day's accent color. Shipped with Chest + Back done. |
+| **v7.1** | **LIVE** | Shoulders day art added. **13 of 28 exercises** now have illustrations; the other 15 fall back to 3D/SVG cleanly. See §6 for the rollout. |
 
 ## 5. Architecture & storage notes
 - **Two demo engines** share one pose dataset: SVG (`animate`/`drawFrame`) and 3D
@@ -91,18 +92,18 @@ and does integration.
   Image models bias "highlighted muscle" to RED, so for the cool colors force it: describe
   as *glowing neon light* (not "highlighted muscle"), front-load the color, and negative-
   prompt `red glow, orange glow, red highlight, warm-colored muscles`.
-- **Character consistency — avatar approach (NEW, to test):** use Flow's avatar (or Whisk's
-  *subject reference*) to lock the same person across all images. Create the avatar FROM the
-  approved **Deadlift Pose B (standing lockout)** so the existing art stays consistent. Test
-  one throwaway image against the approved deadlift before trusting it; if the avatar shifts
-  the render look, either regenerate the deadlift pair to match (2-image cost) or stay
-  prompt-only. Avatar locks the *person*; prompts still carry style/background + day-color.
+- **Character consistency — SOLVED via avatar.** A Google Flow character was created from
+  the approved **Deadlift lockout** and is used for every generation; the deadlift pair was
+  regenerated to match. Identity is now locked at the model level — prompts only carry
+  style/background, pose and day-color. Working well across 13 exercises.
 - **Integration:** `ANATOMY` map in `index.html` (exercise name → `{a,b}` paths). Exercises
   with art default to the **Anatomy** view; the stage toggle cycles **ANATOMY → 3D → 2D**
   (`wc-view`). Exercises without art are unchanged. Pilot has Deadlift only.
-- **Rollout rule (user decision):** **HOLD ALL DEPLOYMENT** until every exercise's art is
-  generated. Then wire all 28 in one pass, verify, and do a single deploy. During rollout the
-  3D mannequin remains the fallback for any not-yet-arted exercise.
+- **Rollout rule (revised 2026-08-11):** ship **day by day** as art is generated — the
+  earlier "hold everything until all 28" rule is superseded. Exercises without art fall back
+  to 3D/SVG cleanly (verified: even when `wc-view` is stored as `anatomy`, an art-less
+  exercise correctly resolves to `2d`). Per batch: verify a/b order → wire into
+  `ANATOMY_ART` → verify in local preview → merge to `main`.
 - **Decided:** AI stills **replace** the demos (mannequin → fallback), confirmed after pilot.
 
 **Character consistency SOLVED:** a Google Flow **character/avatar** is now created from the
