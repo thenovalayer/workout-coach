@@ -5,7 +5,7 @@
 > in progress, and what's parked. Read this first in any new session instead of
 > reconstructing context from chat. Keep it updated when decisions change.
 >
-> **Last updated:** 2026-08-11 (v7.1 live — anatomy art for Chest, Back & Shoulders)
+> **Last updated:** 2026-08-12 (v7.2 live — anatomy art on 26 of 28 exercises)
 
 ---
 
@@ -110,7 +110,29 @@ and does integration.
 approved deadlift lockout and used for every generation, so the same person appears in all
 art. Full character prompt + the short per-exercise prompt format are in `AI-ART-PROMPT-KIT.md`.
 
-**Progress — 13 of 28 exercises done, wired and LIVE (2026-08-11):**
+**Progress — 26 of 28 exercises LIVE (2026-08-12):**
+- ✅ **Thu · Arms (5)** · ✅ **Sat · Core (5)** · ✅ **Fri · Legs (3 of 5)**
+- ⛔ **squats + lunges NOT wired** — generated art shows the athlete standing in
+  both `-a` and `-b` (no movement), so they still use the 3D/SVG demos. Awaiting
+  regeneration with the revised prompts (see "revised prompts" below).
+- ⚠️ **Also still on old art, pending regeneration:** `decline-bench-press`
+  (reads as an incline), `deadlift` (glow bleeds over the whole body),
+  `lateral-raises` (end pose barely lifted — almost no visible range of motion).
+- **Single-pose exercises:** Plank Hold and Farmer's Walk have only `-a` and render
+  as a static image (`ANATOMY_SINGLE` set) — no crossfade.
+- **`_qa.html`** in the repo renders a contact sheet of every pair side by side —
+  the fast way to verify a/b order and pose contrast for a new batch.
+
+**Revised prompt technique (2026-08-12)** — the recurring failure is the model
+*under-executing the end pose*, so A and B look nearly identical. Fixes that work:
+(1) **geometric anchors** not adjectives ("body forms a capital T, a level line from
+dumbbell to dumbbell parallel to the floor" beats "raised to shoulder height");
+(2) **glow containment** — name the parts that must stay plain skin, or the glow
+washes over the whole body; (3) **contrast forcing** — state that the two poses must
+differ dramatically; (4) **side-profile camera for leg exercises** — squat depth and
+hip hinge are invisible from 3/4 front.
+
+**Earlier progress — 13 of 28 (2026-08-11):**
 - ✅ **Wed · Shoulders (4):** overhead-press, lateral-raises, upright-row, rear-delt-fly
   (a/b order correct as delivered)
 
@@ -118,7 +140,7 @@ art. Full character prompt + the short per-exercise prompt format are in `AI-ART
   dumbbell-flyes, pullovers
 - ✅ **Tue · Back (4):** deadlift (regenerated with the character), bent-over-row,
   one-arm-row, pullovers-lat
-- ⬜ Remaining 15: Thu Arms (5), Fri Legs (5), Sat Core (5)
+- ⬜ Remaining: squats, lunges (+ 3 replacements listed above)
 - Wired via the `ANATOMY_ART` name→slug map in `index.html`; all verified loading, all
   defaulting to the Anatomy view, console clean.
 
