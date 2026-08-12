@@ -5,7 +5,7 @@
 > in progress, and what's parked. Read this first in any new session instead of
 > reconstructing context from chat. Keep it updated when decisions change.
 >
-> **Last updated:** 2026-08-12 (v7.2 live — anatomy art on 26 of 28 exercises)
+> **Last updated:** 2026-08-12 (v8 LIVE — anatomy art complete, all 28 exercises)
 
 ---
 
@@ -55,7 +55,9 @@ Shared as a link; testers reached via WhatsApp.
 | v6 | shipped | **Fuel** nutrition card per training day: weight + veg/non-veg in settings, goal-tuned pre/post-workout guidance, bodyweight-scaled protein/carb grams, avoid list, big-muscle-day note (Tue/Fri), not-medical-advice disclaimer. No calorie math. |
 | v7 | shipped 2026-08-11 | **AI anatomy illustrations** — new "Anatomy" demo view: character-locked AI art, two camera-matched poses crossfaded, muscle glow in the day's accent color. Shipped with Chest + Back done. |
 | v7.1 | shipped 2026-08-11 | Shoulders day art added (13 of 28). |
-| **v7.2** | **LIVE** | Arms, Core and 3 of 5 Legs added — **26 of 28 exercises** have illustrations. Single-pose support for Plank Hold / Farmer's Walk. Squats + Lunges still on 3D pending art regeneration. See §6. |
+| v7.2 | shipped 2026-08-12 | Arms, Core and 3 of 5 Legs added (26 of 28). Single-pose support for Plank Hold / Farmer's Walk. |
+| v7.3 | shipped 2026-08-12 | Revised art for bulgarian-split-squat, romanian-deadlift, lateral-raises, decline-bench-press. |
+| **v8** | **LIVE** | **Anatomy art complete — all 28 exercises.** squats, lunges and deadlift regenerated with real depth/hinge and back glow; black shorts added throughout. Every exercise defaults to the Anatomy view; 3D and SVG remain available via the stage toggle. |
 
 ## 5. Architecture & storage notes
 - **Two demo engines** share one pose dataset: SVG (`animate`/`drawFrame`) and 3D
@@ -111,7 +113,25 @@ and does integration.
 approved deadlift lockout and used for every generation, so the same person appears in all
 art. Full character prompt + the short per-exercise prompt format are in `AI-ART-PROMPT-KIT.md`.
 
-**Progress — 26 of 28 exercises LIVE (2026-08-12):**
+## ✅ COMPLETE — all 28 exercises have anatomy art (v8, 2026-08-12)
+54 images live (26 pairs + 2 singles). Every exercise defaults to the Anatomy view.
+The 3D mannequin and SVG engines are retained and reachable via the stage toggle.
+
+**Lessons worth keeping for any future art work:**
+- The model **under-executes end poses** — A and B come back near-identical unless you
+  force contrast with geometric anchors ("body forms a capital T", "hip crease below the
+  kneecap", "rear knee hovers 10 cm above the floor").
+- **Avoid naming the exercise** in the pose sentence for squat/lunge/deadlift — the words
+  carry a stock-photo prior of someone standing upright. Describe the body shape instead.
+- **Generate the hard end pose FIRST, standalone**, then generate the start pose using it
+  as reference. A standing reference image drags the end pose upright.
+- **Front-load clothing** ("A muscular man wearing plain black athletic shorts, …") —
+  clothing described late in a long prompt gets dropped and the figure comes back nude.
+- **Glow must be contained** — name the parts that stay plain skin or it washes the body.
+- **Side-profile camera for leg work**; depth and hip hinge are invisible from 3/4 front.
+- `_qa.html` (`?set=review` for just-replaced pairs) is the fast way to check a batch.
+
+**Earlier progress — 26 of 28 (2026-08-12):**
 - ✅ **Thu · Arms (5)** · ✅ **Sat · Core (5)** · ✅ **Fri · Legs (3 of 5)**
 - ⛔ **squats + lunges NOT wired** — generated art shows the athlete standing in
   both `-a` and `-b` (no movement), so they still use the 3D/SVG demos. Awaiting
