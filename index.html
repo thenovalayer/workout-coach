@@ -126,6 +126,26 @@
   .stage canvas{display:block;width:100%;height:auto;touch-action:none}
   .anat-wrap{position:relative;width:100%;aspect-ratio:1/1}
   .anat{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  /* v9 calisthenics: ladder control + art placeholder */
+  .lvl-pill{font-size:9.5px;font-weight:800;letter-spacing:.06em;padding:2px 6px;
+    border-radius:6px;margin-left:7px;vertical-align:middle;white-space:nowrap;
+    display:inline-block}
+  .lvl-box{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .lvl-btn{width:36px;height:36px;flex:0 0 auto;border-radius:10px;border:1px solid var(--line);
+    background:#12151e;color:var(--text);font-size:13px;cursor:pointer;font-family:inherit}
+  .lvl-btn:disabled{opacity:.3;cursor:default}
+  .lvl-mid{flex:1;min-width:0;text-align:center}
+  .lvl-name{font-size:12.5px;font-weight:700}
+  .lvl-pips{display:flex;gap:4px;justify-content:center;margin-top:5px}
+  .lvl-pips i{width:22px;height:4px;border-radius:3px}
+  .lvl-note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:7px;padding:0 4px}
+  .lvl-note b{color:#d6dae6}
+  .stage-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    aspect-ratio:1/1;text-align:center;padding:26px;color:var(--muted)}
+  .stage-soon .ico{font-size:34px;opacity:.5}
+  .stage-soon h4{font-size:14px;color:#c6cbda;margin:10px 0 5px}
+  .stage-soon p{font-size:12px;line-height:1.55;max-width:250px}
   .anat-a{animation:anatA 4.2s ease-in-out infinite}
   .anat-b{animation:anatB 4.2s ease-in-out infinite}
   @keyframes anatA{0%,40%{opacity:1}50%,90%{opacity:0}100%{opacity:1}}
@@ -285,6 +305,7 @@
     <span class="tag" id="m-tag"></span>
     <h2 id="m-name"></h2>
     <div class="reps" id="m-reps"></div>
+    <div id="m-level"></div>
     <div class="rx" id="m-rx"></div>
     <div class="stage">
       <span class="live">Demo</span>
@@ -304,6 +325,13 @@
   <div class="setup-inner">
     <h2 id="setup-title">Make it yours</h2>
     <p class="s-sub">Two quick questions and the whole plan — reps, rest times, session length — adapts to you. Saved only on this device.</p>
+    <h4>Training style</h4>
+    <div class="opts row" id="opt-track">
+      <button class="opt" data-v="w"><div class="o-name">🏋️ Weights</div>
+        <div class="o-desc">dumbbells, bench &amp; bars</div></button>
+      <button class="opt" data-v="c"><div class="o-name">🤸 Calisthenics</div>
+        <div class="o-desc">bodyweight + a pull-up bar</div></button>
+    </div>
     <h4>My goal</h4>
     <div class="opts" id="opt-goal">
       <button class="opt" data-v="m"><div class="o-name">💪 Build muscle</div>
@@ -355,7 +383,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
           set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
           del(k){try{localStorage.removeItem(k)}catch(e){}},
           keys(){try{return Object.keys(localStorage)}catch(e){return[]}}};
-let P={goal:"m",time:45,food:"nv",wt:null};
+let P={goal:"m",time:45,food:"nv",wt:null,track:"w"};   /* track: w=weights, c=calisthenics */
 try{const p=JSON.parse(ls.get("wc-profile"));if(p&&p.goal&&p.time)P={...P,...p}}catch(e){}
 let weightsOn=ls.get("wc-weights")==="1";
 
@@ -565,12 +593,147 @@ const EX={
  Sun:[]
 };
 
+/* ================= v9 · calisthenics track =================
+   Each pattern is a 4-rung ladder. The active rung is resolved into a normal
+   exercise-shaped object, so adaptation, workout mode, timers and Fuel all
+   work unchanged. Rung index is stored per pattern in `wc-lvl-<slug>`.
+   `t` on a rung = timed hold. Art comes later; slugs match the planned files. */
+const CAL_DAY={Mon:"Push",Tue:"Pull",Wed:"Legs",Thu:"Core",Fri:"Shoulders",Sat:"Full Body"};
+const CALIS={
+ Mon:[
+  {p:"Push-Up",slug:"pushup",pri:1,rest:75,mus:["chest","fdelt","triceps"],
+   desc:"Body in one straight line — lower the chest, press away.",
+   cues:["Elbows about 45° from the ribs","Squeeze glutes, no sagging hips","Full range: chest to the surface"],
+   r:[["Wall Push-Up","3 × 12–15"],["Incline Push-Up","3 × 10–15"],["Full Push-Up","3 × 8–12"],["Archer Push-Up","3 × 5–8"]]},
+  {p:"Chest Dip",slug:"dip",pri:2,rest:90,mus:["chest","triceps","fdelt"],
+   desc:"Lower until the upper arms are parallel, then press back up.",
+   cues:["Slight forward lean hits the chest","Shoulders down, away from the ears","Don't drop below a comfortable stretch"],
+   r:[["Bench Dip, feet on floor","3 × 10–12"],["Bench Dip, feet raised","3 × 8–12"],["Parallel Bar Dip","3 × 6–10"],["Weighted Dip","3 × 5–8"]]},
+  {p:"Close-Grip Push-Up",slug:"closepush",pri:3,rest:60,mus:["triceps","chest"],
+   desc:"Hands close together — elbows track back past the ribs.",
+   cues:["Elbows brush the sides, not flared","Wrists under the shoulders","Squeeze the triceps at lockout"],
+   r:[["Incline Close Push-Up","3 × 10–12"],["Knee Diamond Push-Up","3 × 8–12"],["Diamond Push-Up","3 × 6–10"],["Pseudo-Planche Push-Up","3 × 5–8"]]},
+  {p:"Wide Push-Up",slug:"widepush",pri:4,rest:60,mus:["chest","fdelt"],
+   desc:"Hands wider than the shoulders for a bigger chest stretch.",
+   cues:["Hands about 1.5× shoulder width","Control the stretch at the bottom","Keep the core braced"],
+   r:[["Incline Wide Push-Up","3 × 10–15"],["Knee Wide Push-Up","3 × 10–12"],["Wide Push-Up","3 × 8–12"],["Feet-Elevated Wide Push-Up","3 × 6–10"]]}
+ ],
+ Tue:[
+  {p:"Pull-Up",slug:"pullup",pri:1,rest:120,mus:["lats","biceps","traps"],
+   desc:"Hang from the bar and pull the chest toward it.",
+   cues:["Start from a full dead hang","Pull the elbows down to the ribs","Chin clears the bar, no kipping"],
+   r:[["Dead Hang","3 × 20–30 s",1],["Negative Pull-Up","3 × 4–6"],["Full Pull-Up","3 × 5–8"],["Weighted Pull-Up","3 × 4–6"]]},
+  {p:"Inverted Row",slug:"invrow",pri:2,rest:75,mus:["lats","biceps","rdelt"],
+   desc:"Body under a bar or table — pull the chest to it.",
+   cues:["Body in one rigid line","Squeeze the shoulder blades together","Lower the bar height to make it harder"],
+   r:[["High-Bar Inverted Row","3 × 10–12"],["Inverted Row, knees bent","3 × 8–12"],["Inverted Row, legs straight","3 × 8–12"],["Feet-Elevated Inverted Row","3 × 6–10"]]},
+  {p:"Chin-Up",slug:"chinup",pri:3,rest:90,mus:["biceps","lats"],
+   desc:"Underhand grip — more biceps than a pull-up.",
+   cues:["Palms facing you, shoulder width","Lead with the chest","Lower slowly, 2–3 seconds"],
+   r:[["Flexed-Arm Hang","3 × 15–25 s",1],["Band-Assisted Chin-Up","3 × 6–10"],["Full Chin-Up","3 × 5–8"],["Weighted Chin-Up","3 × 4–6"]]},
+  {p:"Scapular Pull",slug:"scappull",pri:4,rest:60,mus:["traps","lats"],
+   desc:"Arms stay straight — the movement is all shoulder blades.",
+   cues:["Arms locked straight throughout","Pull the shoulders down and back","Small range, big squeeze"],
+   r:[["Scapular Shrug, standing","3 × 12–15"],["Scapular Pull from Hang","3 × 8–12"],["Scapular Pull-Up","3 × 8–10"],["Weighted Scapular Pull","3 × 6–8"]]}
+ ],
+ Wed:[
+  {p:"Squat",slug:"bwsquat",pri:1,rest:90,mus:["quads","glutes","abs"],
+   desc:"Sit back and down, chest up, then drive through the floor.",
+   cues:["Knees track out over the toes","Hips below knee level if you can","Heels stay planted"],
+   r:[["Box Squat","3 × 12–15"],["Bodyweight Squat","3 × 15–20"],["Bulgarian Split Squat","3 × 8–12"],["Pistol Squat","3 × 5–8"]]},
+  {p:"Split Squat",slug:"splitsq",pri:2,rest:75,mus:["quads","glutes","hams"],
+   desc:"Long stance — drop straight down, both knees to 90°.",
+   cues:["Front shin vertical, knee over ankle","Torso upright, no forward lean","Push back through the front heel"],
+   r:[["Static Split Squat","3 × 10–12"],["Reverse Lunge","3 × 10–12"],["Walking Lunge","3 × 12–16"],["Jump Lunge","3 × 8–12"]]},
+  {p:"Hip Hinge",slug:"hinge",pri:3,rest:75,mus:["glutes","hams","lowback"],
+   desc:"Drive the hips up and squeeze the glutes hard at the top.",
+   cues:["Ribs down, don't arch the lower back","Pause a second at the top","Push through the heels"],
+   r:[["Glute Bridge","3 × 15–20"],["Single-Leg Glute Bridge","3 × 10–12"],["Hip Thrust, feet raised","3 × 10–15"],["Nordic Curl, assisted","3 × 5–8"]]},
+  {p:"Calf Raise",slug:"bwcalf",pri:4,rest:45,mus:["calves"],
+   desc:"Rise onto the toes, full squeeze, lower under control.",
+   cues:["Pause a second at the very top","Full stretch at the bottom","No bouncing"],
+   r:[["Two-Leg Calf Raise","3 × 20–25"],["Two-Leg Raise on a Step","3 × 15–20"],["Single-Leg Calf Raise","3 × 12–15"],["Single-Leg Raise on a Step","3 × 10–15"]]}
+ ],
+ Thu:[
+  {p:"Plank",slug:"plank",pri:1,rest:60,mus:["abs","obliques"],
+   desc:"Forearms down, body in one straight line, hold.",
+   cues:["Squeeze glutes and abs together","Hips neither sag nor pike","Breathe steadily"],
+   r:[["Knee Plank","3 × 20–30 s",1],["Forearm Plank","3 × 30–60 s",1],["Long-Lever Plank","3 × 20–40 s",1],["Weighted Plank","3 × 30–45 s",1]]},
+  {p:"Leg Raise",slug:"bwlegraise",pri:2,rest:60,mus:["abs"],
+   desc:"Lift the legs with the abs, lower slowly.",
+   cues:["Press the lower back into the floor","Lower slowly — that's the work","No swinging"],
+   r:[["Lying Knee Raise","3 × 12–15"],["Lying Leg Raise","3 × 10–15"],["Hanging Knee Raise","3 × 8–12"],["Hanging Leg Raise","3 × 6–10"]]},
+  {p:"Side Plank",slug:"sideplank",pri:3,rest:45,mus:["obliques","abs"],
+   desc:"Stack the hips and lift them off the floor.",
+   cues:["Hips high, body in a straight line","Shoulder stacked over the elbow","Both sides, equal time"],
+   r:[["Knee Side Plank","3 × 20–30 s",1],["Side Plank","3 × 30–45 s",1],["Side Plank, top leg raised","3 × 20–30 s",1],["Side Plank with Reach","3 × 20–30 s",1]]},
+  {p:"Hollow Body",slug:"hollow",pri:4,rest:60,mus:["abs"],
+   desc:"Lower back pressed down, shoulders and legs lifted.",
+   cues:["Lower back glued to the floor","Squeeze everything, stay rigid","Lower the legs to make it harder"],
+   r:[["Tuck Hollow Hold","3 × 20–30 s",1],["Hollow Body Hold","3 × 20–40 s",1],["Hollow Rock","3 × 30–45 s",1],["Dragon Flag Negative","3 × 15–25 s",1]]}
+ ],
+ Fri:[
+  {p:"Pike Push-Up",slug:"pike",pri:1,rest:90,mus:["fdelt","sdelt","triceps"],
+   desc:"Hips high in an inverted V — press straight overhead.",
+   cues:["Hips stay high throughout","Crown of the head toward the floor","Elbows track forward, not flared"],
+   r:[["Incline Pike Push-Up","3 × 10–12"],["Pike Push-Up","3 × 8–12"],["Feet-Elevated Pike Push-Up","3 × 6–10"],["Handstand Push-Up","3 × 3–6"]]},
+  {p:"Handstand Hold",slug:"hshold",pri:2,rest:90,mus:["fdelt","sdelt","abs"],
+   desc:"Weight through the shoulders — hold a tight line.",
+   cues:["Push the floor away, shoulders shrugged","Ribs down, squeeze the glutes","Come down before form breaks"],
+   r:[["Plank Shoulder Hold","3 × 20–30 s",1],["Wall Handstand Hold","3 × 20–40 s",1],["Wall Handstand, belly-in","3 × 20–40 s",1],["Free Handstand Hold","3 × 10–30 s",1]]},
+  {p:"Bar Face Pull",slug:"facepull",pri:3,rest:60,mus:["rdelt","traps"],
+   desc:"Pull toward the face, elbows high and wide.",
+   cues:["Elbows stay above the wrists","Squeeze the rear delts","Light and controlled"],
+   r:[["Standing Band Face Pull","3 × 12–15"],["High Inverted Face Pull","3 × 10–15"],["Horizontal Face Pull","3 × 8–12"],["Feet-Elevated Face Pull","3 × 8–12"]]},
+  {p:"Plank Shoulder Tap",slug:"shouldertap",pri:4,rest:45,mus:["sdelt","abs"],
+   desc:"Plank position — tap alternate shoulders without rocking.",
+   cues:["Hips completely still — no rotation","Feet wider makes it easier","Slow and deliberate"],
+   r:[["Knee Shoulder Tap","3 × 12–16"],["Plank Shoulder Tap","3 × 16–20"],["Feet-Wide Shoulder Tap","3 × 20–24"],["Feet-Together Shoulder Tap","3 × 16–20"]]}
+ ],
+ Sat:[
+  {p:"Burpee",slug:"burpee",pri:1,rest:75,mus:["quads","chest","abs"],
+   desc:"Down to the floor, back up, full extension.",
+   cues:["Land softly through the whole foot","Keep the core tight on the way down","Pace it — form before speed"],
+   r:[["Step-Back Burpee","3 × 8–10"],["Burpee, no push-up","3 × 10–12"],["Full Burpee","3 × 10–15"],["Burpee Broad Jump","3 × 8–12"]]},
+  {p:"Mountain Climber",slug:"mtclimber",pri:2,rest:45,mus:["abs","quads"],
+   desc:"Plank position — drive the knees to the chest.",
+   cues:["Hips stay level, no bouncing","Shoulders stacked over the wrists","Full knee drive each rep"],
+   r:[["Slow Mountain Climber","3 × 20–30 s",1],["Mountain Climber","3 × 30–45 s",1],["Cross-Body Climber","3 × 30–45 s",1],["Sprinter Climber","3 × 20–30 s",1]]},
+  {p:"Bear Crawl",slug:"bearcrawl",pri:3,rest:60,mus:["abs","sdelt","quads"],
+   desc:"Knees hovering just off the floor — crawl with a flat back.",
+   cues:["Knees an inch off the ground","Back flat like a tabletop","Opposite hand and foot together"],
+   r:[["Bear Hold","3 × 20–30 s",1],["Bear Crawl Forward","3 × 30–45 s",1],["Bear Crawl Forward & Back","3 × 30–45 s",1],["Lateral Bear Crawl","3 × 30–45 s",1]]},
+  {p:"Superman Hold",slug:"superman",pri:4,rest:45,mus:["lowback","glutes"],
+   desc:"Face down — lift the chest and legs off the floor.",
+   cues:["Lift from the lower back and glutes","Neck neutral, look at the floor","Hold the top, don't bounce"],
+   r:[["Alternating Superman","3 × 20–30 s",1],["Superman Hold","3 × 20–40 s",1],["Superman with Arm Reach","3 × 20–30 s",1],["Reverse Hyper Hold","3 × 20–30 s",1]]}
+ ],
+ Sun:[]
+};
+const CAL_STD=1;                                  /* rung index shipped as standard */
+function calLevel(pat){
+  const v=ls.get("wc-lvl-"+pat.slug);
+  if(v!==null&&v!=="")return Math.min(pat.r.length-1,Math.max(0,+v));
+  /* no explicit choice yet — the goal setting picks the starting rung */
+  const off=P.goal==="s"?1:P.goal==="e"?-1:0;
+  return Math.min(pat.r.length-1,Math.max(0,CAL_STD+off));
+}
+function setCalLevel(pat,i){ls.set("wc-lvl-"+pat.slug,String(Math.min(pat.r.length-1,Math.max(0,i))))}
+/* resolve a ladder + its active rung into a normal exercise object */
+function calResolve(pat){
+  const i=calLevel(pat), rung=pat.r[i];
+  return {...pat, n:rung[0], sets:rung[1], kind:rung[2]?"timed":"iso",
+          nsets:parseInt(rung[1],10)||3, grip:"none",
+          pattern:pat.p, level:i, nLevels:pat.r.length, isCal:true};
+}
+
 /* ================= plan adaptation ================= */
 function dayList(dayKey){
-  const list=EX[dayKey];
+  const list=P.track==="c" ? (CALIS[dayKey]||[]).map(calResolve) : EX[dayKey];
   if(P.time===30)return list.filter(e=>e.pri<=3);
   return list;
 }
+function dayLabel(d){return P.track==="c" ? (CAL_DAY[d.d]||d.name) : d.name}
 function adSets(ex,idx){                 /* idx within the trimmed day list */
   let n=ex.nsets;
   if(P.time===60&&idx<2)n+=1;
@@ -579,6 +742,7 @@ function adSets(ex,idx){                 /* idx within the trimmed day list */
 function adReps(ex){
   const after=ex.sets.split("×")[1].trim();      /* e.g. "8–12", "10 / leg", "30–60 s" */
   if(ex.kind==="timed")return after;
+  if(ex.isCal)return after;   /* calisthenics: the goal picks the RUNG, not the reps */
   const mm=after.match(/^(\d+(?:–\d+)?)(.*)$/);
   const suffix=mm?mm[2]:"";
   let range=mm?mm[1]:after;
@@ -1007,7 +1171,11 @@ DAYS.forEach(d=>{
 function renderProfileChip(){
   const gm=GOAL_META[P.goal];
   document.getElementById("profile-chip").innerHTML=
-    `${gm.emoji} ${gm.label} &nbsp;·&nbsp; ⏱ ${P.time} min`;
+    `${P.track==="c"?"🤸 Calisthenics":"🏋️ Weights"} &nbsp;·&nbsp; ${gm.emoji} ${gm.label} &nbsp;·&nbsp; ⏱ ${P.time} min`;
+  document.querySelector("header .eyebrow").textContent=
+    P.track==="c"?"6-Day Bodyweight Split":"6-Day Split";
+  DAYS.forEach(d=>{const s=document.querySelector("#pill-"+d.d+" small");
+    if(s)s.textContent=dayLabel(d)});
 }
 
 /* ---- Fuel card: goal- and weight-scaled pre/post-workout guidance ---- */
@@ -1055,7 +1223,7 @@ function render(){
   DAYS.forEach(d=>{const p=document.getElementById("pill-"+d.d);
     p.classList.toggle("active",d.d===activeDay);
     p.style.background=d.d===activeDay?d.g:"";});
-  let html=`<div class="day-head"><h2>${day.d==="Sun"?"Sunday":day.name} ${day.d==="Sun"?"":"Day"}</h2>
+  let html=`<div class="day-head"><h2>${day.d==="Sun"?"Sunday":dayLabel(day)} ${day.d==="Sun"?"":"Day"}</h2>
     <span class="count">${list.length?list.length+" exercises · ~"+P.time+" min":"recovery"}</span></div>
     <div class="day-bar" style="background:${day.g}"></div>`;
   if(!list.length){
@@ -1064,13 +1232,14 @@ function render(){
   }else{
     html+=`<button class="start-btn" id="start-workout" style="background:${day.g}">
       <svg viewBox="0 0 10 12" fill="#0b0d12"><path d="M0 0 L10 6 L0 12 Z"/></svg>
-      Start ${day.name} Workout</button>`;
+      Start ${dayLabel(day)} Workout</button>`;
     list.forEach((ex,i)=>{
       html+=`<div class="card" data-i="${i}">
         <div class="num" style="background:${day.g}">${i+1}</div>
-        <div class="info"><div class="name">${ex.n}</div>
+        <div class="info"><div class="name">${ex.n}${ex.isCal?
+            `<span class="lvl-pill" style="background:${day.color}22;color:${day.color}">LVL ${ex.level+1}</span>`:""}</div>
           <div class="meta" style="color:${day.color}">${adLabel(ex,i)} · rest ${restLabel(adRest(ex))}</div>
-          <div class="desc">${ex.desc}</div></div>
+          <div class="desc">${ex.isCal?ex.pattern+" · ":""}${ex.desc}</div></div>
         <div class="play" style="border-color:${day.color}55">
           <svg viewBox="0 0 10 12" fill="${day.color}"><path d="M0 0 L10 6 L0 12 Z"/></svg></div>
       </div>`;
@@ -1104,12 +1273,38 @@ function bindWeightInput(ex,idPrefix){
   };
 }
 
+/* ladder control — calisthenics only */
+function levelHTML(ex,day){
+  if(!ex.isCal)return "";
+  const pips=ex.r.map((_,k)=>
+    `<i style="background:${k<=ex.level?day.color:"#2a3040"}"></i>`).join("");
+  return `<div class="lvl-box">
+    <button class="lvl-btn" id="lvl-down" ${ex.level===0?"disabled":""}>▼</button>
+    <div class="lvl-mid">
+      <div class="lvl-name">Level ${ex.level+1} of ${ex.nLevels} · ${ex.pattern}</div>
+      <div class="lvl-pips">${pips}</div>
+    </div>
+    <button class="lvl-btn" id="lvl-up" ${ex.level>=ex.nLevels-1?"disabled":""}>▲</button>
+  </div>
+  <div class="lvl-note">${ex.level>=ex.nLevels-1
+     ? "🏆 Top of the ladder — add reps or slow the tempo to keep progressing."
+     : `🎯 Hit the top of the rep range with clean form on every set, then tap ▲ for <b>${ex.r[ex.level+1][0]}</b>.`}</div>`;
+}
+function bindLevel(ex,i){
+  const up=document.getElementById("lvl-up"), dn=document.getElementById("lvl-down");
+  const go=d=>{setCalLevel(ex,ex.level+d);render();openSheet(i)};
+  if(up)up.onclick=()=>go(1);
+  if(dn)dn.onclick=()=>go(-1);
+}
+
 function openSheet(i){
   const day=DAYS.find(x=>x.d===activeDay), ex=dayList(activeDay)[i];
-  document.getElementById("m-tag").textContent=day.name+" · Exercise "+(i+1);
+  document.getElementById("m-tag").textContent=dayLabel(day)+" · Exercise "+(i+1);
   document.getElementById("m-tag").style.background=day.g;
   document.getElementById("m-name").textContent=ex.n;
   document.getElementById("m-reps").textContent=ex.desc;
+  document.getElementById("m-level").innerHTML=levelHTML(ex,day);
+  bindLevel(ex,i);
   document.getElementById("m-rx").innerHTML=`
     <div class="pill"><b>Sets × Reps</b>${adLabel(ex,i)}</div>
     <div class="pill"><b>Rest</b>${restLabel(adRest(ex))}</div>
@@ -1131,13 +1326,13 @@ function openSheet(i){
   applyStageMode();
 }
 function closeSheet(){overlay.classList.remove("open");sheet.classList.remove("open");
-  document.body.style.overflow="";cancelAnimationFrame(rafId);hide3D();hideAnatomy();SHEET=null}
+  document.body.style.overflow="";cancelAnimationFrame(rafId);hide3D();hideAnatomy();hideSoon();SHEET=null}
 overlay.onclick=closeSheet;
 document.getElementById("m-close").onclick=closeSheet;
 
 /* ================= setup / settings ================= */
 const setup=document.getElementById("setup");
-let selGoal=P.goal, selTime=P.time, selWeights=weightsOn, selFood=P.food;
+let selGoal=P.goal, selTime=P.time, selWeights=weightsOn, selFood=P.food, selTrack=P.track;
 
 function paintSetup(){
   document.querySelectorAll("#opt-goal .opt").forEach(b=>
@@ -1146,12 +1341,14 @@ function paintSetup(){
     b.classList.toggle("sel",+b.dataset.v===selTime));
   document.querySelectorAll("#opt-food .opt").forEach(b=>
     b.classList.toggle("sel",b.dataset.v===selFood));
+  document.querySelectorAll("#opt-track .opt").forEach(b=>
+    b.classList.toggle("sel",b.dataset.v===selTrack));
   document.getElementById("sw-weights").classList.toggle("on",selWeights);
   const hasW=ls.keys().some(k=>k.startsWith("wc-w-"));
   document.getElementById("erase-w").style.display=hasW?"block":"none";
 }
 function openSetup(firstRun){
-  selGoal=P.goal;selTime=P.time;selWeights=weightsOn;selFood=P.food;
+  selGoal=P.goal;selTime=P.time;selWeights=weightsOn;selFood=P.food;selTrack=P.track;
   document.getElementById("set-wt").value=P.wt||"";
   document.getElementById("setup-title").textContent=firstRun?"Make it yours":"Settings";
   document.getElementById("setup-skip").style.display=firstRun?"block":"none";
@@ -1166,6 +1363,8 @@ document.querySelectorAll("#opt-time .opt").forEach(b=>
   b.onclick=()=>{selTime=+b.dataset.v;paintSetup()});
 document.querySelectorAll("#opt-food .opt").forEach(b=>
   b.onclick=()=>{selFood=b.dataset.v;paintSetup()});
+document.querySelectorAll("#opt-track .opt").forEach(b=>
+  b.onclick=()=>{selTrack=b.dataset.v;paintSetup()});
 document.getElementById("sw-weights").onclick=()=>{selWeights=!selWeights;paintSetup()};
 document.getElementById("erase-w").onclick=()=>{
   ls.keys().filter(k=>k.startsWith("wc-w-")).forEach(k=>ls.del(k));
@@ -1173,7 +1372,7 @@ document.getElementById("erase-w").onclick=()=>{
 };
 document.getElementById("setup-save").onclick=()=>{
   const w=parseFloat(document.getElementById("set-wt").value);
-  P={goal:selGoal,time:selTime,food:selFood,wt:(w>=30&&w<=250)?w:null};
+  P={goal:selGoal,time:selTime,food:selFood,wt:(w>=30&&w<=250)?w:null,track:selTrack};
   ls.set("wc-profile",JSON.stringify(P));
   weightsOn=selWeights;
   if(weightsOn)ls.set("wc-weights","1");else ls.del("wc-weights");
@@ -1207,7 +1406,7 @@ function startWorkout(){
   woRender();
 }
 function endWorkout(){
-  W=null;clearInterval(restTimer);cancelAnimationFrame(rafId);hide3D();
+  W=null;clearInterval(restTimer);cancelAnimationFrame(rafId);hide3D();hideAnatomy();hideSoon();
   wakeLock?.release().catch(()=>{});wakeLock=null;
   wo.classList.remove("open","go");wo.style.background="";
   document.body.style.overflow="";
@@ -1226,13 +1425,13 @@ function woTop(){
 
 function woRender(){
   const ex=W.list[W.exi];
-  hide3D();
+  hide3D();hideAnatomy();hideSoon();
   wo.classList.remove("go");wo.style.background="";
   if(W.phase==="exercise"){
     const w=savedW(ex);
     woInner.innerHTML=woTop()+`
       <h2>${ex.n}</h2>
-      <div class="wo-set" style="color:${W.day.color}">Set ${W.seti} of ${adSets(ex,W.exi)} · ${adReps(ex)} reps</div>
+      <div class="wo-set" style="color:${W.day.color}">Set ${W.seti} of ${adSets(ex,W.exi)} · ${adReps(ex)}${ex.kind==="timed"?"":" reps"}</div>
       <div class="stage"><span class="live">Demo</span>
         <svg id="wo-svg" viewBox="0 26 320 250" xmlns="${NS}"></svg></div>
       <div class="wo-cue">⚡ ${adRPE(ex)}${ex.kind!=="timed"?" · "+GOAL_META[P.goal].tempo:""}<br>✓ ${ex.cues[0]}</div>
@@ -1243,9 +1442,21 @@ function woRender(){
           <button id="wo-skip">Skip exercise</button>
         </div>
       </div>`;
-    if(can3D(ex)&&ls.get("wc-3d")==="1"){
+    const woStage=woInner.querySelector(".stage");
+    if(hasAnatomy(ex)||!ex.poses){                 /* art, or nothing to animate yet */
       document.getElementById("wo-svg").style.display="none";
-      show3D(ex,W.day,woInner.querySelector(".stage"));
+      if(hasAnatomy(ex)){
+        const art=ANATOMY[ex.n];
+        const wrap=document.createElement("div");wrap.className="anat-wrap";wrap.id="anat-wrap";
+        const ia=new Image();ia.src=art.a;ia.className=art.b?"anat anat-a":"anat";
+        wrap.appendChild(ia);
+        if(art.b){const ib=new Image();ib.src=art.b;ib.className="anat anat-b";wrap.appendChild(ib)}
+        woStage.appendChild(wrap);ANAT=wrap;
+      } else showSoon(ex,woStage);
+    }
+    else if(can3D(ex)&&ls.get("wc-view")==="3d"){
+      document.getElementById("wo-svg").style.display="none";
+      show3D(ex,W.day,woStage);
     }else animate(document.getElementById("wo-svg"),ex,W.day.color);
     document.getElementById("wo-done").onclick=setDone;
     document.getElementById("wo-skip").onclick=skipExercise;
@@ -1409,12 +1620,25 @@ const ANATOMY=Object.fromEntries(Object.entries(ANATOMY_ART).map(([n,s])=>
       ? {a:`assets/${s}-a.jpeg`}
       : {a:`assets/${s}-a.jpeg`,b:`assets/${s}-b.jpeg`}]));
 function hasAnatomy(ex){return !!ANATOMY[ex.n]}
-function viewsFor(ex){const v=[];if(hasAnatomy(ex))v.push("anatomy");v.push("3d","2d");return v}
+/* 2D/3D need hand-authored pose data; calisthenics has none (art-only by design) */
+function viewsFor(ex){const v=[];if(hasAnatomy(ex))v.push("anatomy");
+  if(ex.poses)v.push("3d","2d");return v}
 function curView(ex){
   const vs=viewsFor(ex), stored=ls.get("wc-view");
+  if(!vs.length)return "soon";
   if(stored&&vs.includes(stored))return stored;
   return hasAnatomy(ex)?"anatomy":"2d";
 }
+let SOON=null;
+function showSoon(ex,stageEl){
+  hideSoon();
+  const d=document.createElement("div");d.className="stage-soon";d.id="stage-soon";
+  d.innerHTML=`<div class="ico">🤸</div><h4>${ex.n}</h4>
+    <p>Illustration coming soon. Follow the form cues below — they describe the movement step by step.</p>`;
+  (stageEl||sheet.querySelector(".stage")).appendChild(d);
+  SOON=d;
+}
+function hideSoon(){if(SOON){SOON.remove();SOON=null}}
 let ANAT=null;
 function showAnatomy(ex){
   hideAnatomy();
@@ -1438,8 +1662,9 @@ function applyStageMode(){
   tb.style.display=vs.length>1?"block":"none";
   tb.textContent=VIEW_LABEL[view];
   tb.classList.add("on");tb.style.background=day.g;
-  cancelAnimationFrame(rafId);hide3D();hideAnatomy();svg.style.display="none";
-  if(view==="anatomy")showAnatomy(ex);
+  cancelAnimationFrame(rafId);hide3D();hideAnatomy();hideSoon();svg.style.display="none";
+  if(view==="soon")showSoon(ex);
+  else if(view==="anatomy")showAnatomy(ex);
   else if(view==="3d"&&can3D(ex))show3D(ex,day);
   else{svg.style.display="";animate(svg,ex,day.color)}
 }
