@@ -275,7 +275,7 @@
       <li><b>Form first:</b> technique always beats heavier weight.</li>
     </ul>
   </section>
-  <footer>Workout Coach v7 · anatomy demos · works offline · your settings never leave this device</footer>
+  <footer>Workout Coach v7.2 · anatomy demos · works offline · your settings never leave this device</footer>
 </div>
 
 <div class="overlay" id="overlay"></div>
@@ -1382,10 +1382,30 @@ const ANATOMY_ART={           /* exercise name -> asset slug (a=start, b=end) */
   "Overhead Press":"overhead-press",
   "Lateral Raises":"lateral-raises",
   "Upright Row":"upright-row",
-  "Rear Delt Fly":"rear-delt-fly"
+  "Rear Delt Fly":"rear-delt-fly",
+  /* Thu · Arms */
+  "EZ Bar Curl":"ez-bar-curl",
+  "Hammer Curls":"hammer-curls",
+  "Skullcrushers":"skullcrushers",
+  "Concentration Curl":"concentration-curl",
+  "Overhead Triceps Ext.":"overhead-triceps-extension",
+  /* Fri · Legs  (squats + lunges pending regeneration — no movement in current art) */
+  "Romanian Deadlift":"romanian-deadlift",
+  "Bulgarian Split Squat":"bulgarian-split-squat",
+  "Calf Raises":"calf-raises",
+  /* Sat · Core */
+  "Plank Hold":"plank-hold",
+  "Russian Twists":"russian-twists",
+  "Leg Raises":"leg-raises",
+  "Crunches":"crunches",
+  "Farmer's Walk":"farmers-walk"
 };
+/* isometric / carry moves have one pose only — shown static, no crossfade */
+const ANATOMY_SINGLE=new Set(["Plank Hold","Farmer's Walk"]);
 const ANATOMY=Object.fromEntries(Object.entries(ANATOMY_ART).map(([n,s])=>
-  [n,{a:`assets/${s}-a.jpeg`,b:`assets/${s}-b.jpeg`}]));
+  [n, ANATOMY_SINGLE.has(n)
+      ? {a:`assets/${s}-a.jpeg`}
+      : {a:`assets/${s}-a.jpeg`,b:`assets/${s}-b.jpeg`}]));
 function hasAnatomy(ex){return !!ANATOMY[ex.n]}
 function viewsFor(ex){const v=[];if(hasAnatomy(ex))v.push("anatomy");v.push("3d","2d");return v}
 function curView(ex){
@@ -1398,9 +1418,11 @@ function showAnatomy(ex){
   hideAnatomy();
   const art=ANATOMY[ex.n];
   const wrap=document.createElement("div");wrap.className="anat-wrap";wrap.id="anat-wrap";
-  const ia=new Image();ia.src=art.a;ia.alt="";ia.className="anat anat-a";
-  const ib=new Image();ib.src=art.b;ib.alt="";ib.className="anat anat-b";
-  wrap.appendChild(ia);wrap.appendChild(ib);
+  const ia=new Image();ia.src=art.a;ia.alt="";
+  ia.className=art.b?"anat anat-a":"anat";      /* single pose = static, no fade */
+  wrap.appendChild(ia);
+  if(art.b){const ib=new Image();ib.src=art.b;ib.alt="";ib.className="anat anat-b";
+    wrap.appendChild(ib);}
   sheet.querySelector(".stage").appendChild(wrap);
   ANAT=wrap;
 }
