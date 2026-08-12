@@ -54,7 +54,8 @@ Shared as a link; testers reached via WhatsApp.
 | v5.1 | shipped | Realism polish: **tempo-true reps** (slow eccentric by goal), level-held equipment, mannequin breathing, ACES tone mapping + rim light + procedural tile floor. |
 | v6 | shipped | **Fuel** nutrition card per training day: weight + veg/non-veg in settings, goal-tuned pre/post-workout guidance, bodyweight-scaled protein/carb grams, avoid list, big-muscle-day note (Tue/Fri), not-medical-advice disclaimer. No calorie math. |
 | v7 | shipped 2026-08-11 | **AI anatomy illustrations** — new "Anatomy" demo view: character-locked AI art, two camera-matched poses crossfaded, muscle glow in the day's accent color. Shipped with Chest + Back done. |
-| **v7.1** | **LIVE** | Shoulders day art added. **13 of 28 exercises** now have illustrations; the other 15 fall back to 3D/SVG cleanly. See §6 for the rollout. |
+| v7.1 | shipped 2026-08-11 | Shoulders day art added (13 of 28). |
+| **v7.2** | **LIVE** | Arms, Core and 3 of 5 Legs added — **26 of 28 exercises** have illustrations. Single-pose support for Plank Hold / Farmer's Walk. Squats + Lunges still on 3D pending art regeneration. See §6. |
 
 ## 5. Architecture & storage notes
 - **Two demo engines** share one pose dataset: SVG (`animate`/`drawFrame`) and 3D
