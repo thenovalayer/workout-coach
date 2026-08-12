@@ -5,7 +5,7 @@
 > in progress, and what's parked. Read this first in any new session instead of
 > reconstructing context from chat. Keep it updated when decisions change.
 >
-> **Last updated:** 2026-08-12 (v8 LIVE — anatomy art complete, all 28 exercises)
+> **Last updated:** 2026-08-12 (v8 LIVE — anatomy complete; v9 calisthenics planned, see §6b)
 
 ---
 
@@ -185,6 +185,118 @@ remaining exercises / 52 images.
 **OPEN QUESTION (undecided):** crossfade the two poses (current) **vs** show them
 side-by-side like the reference screenshot.
 
+## 6b. NEXT BUILD — v9 Calisthenics track (planned 2026-08-12, not started)
+
+**Why:** the app currently only helps someone who owns dumbbells, a bench and two bars.
+A bodyweight track makes the link useful to anyone — the main audience for a WhatsApp
+share. Structurally cheap: the adaptation engine, workout mode, silent timers, GO screen,
+wake lock and Fuel card are all equipment-agnostic. Only the exercise data and day names
+swap.
+
+### Decisions locked with the user
+- **Audience: both** — full ladders spanning absolute beginner to advanced.
+- **Pull movements: assume a doorway pull-up bar** (~£20), stated up front as the one
+  requirement. Without something to hang from there is no honest pulling movement, and
+  skipping pull builds a chest-dominant, back-neglected program. Table/desk inverted rows
+  are the documented no-purchase fallback.
+- **Two tracks coexist via a switcher in settings** (Weights / Calisthenics), next to goal
+  and session length. Not separate day tabs, not a hybrid mode.
+- **Anatomy-art-only for calisthenics.** The 2D/3D engines run on hand-authored pose data
+  per exercise (the bulk of the v1–v5 effort); authoring ~24 new poses for both engines is
+  not worth it now that anatomy art is the default everywhere. The stage toggle simply
+  won't render on calisthenics exercises.
+- **Progression ladders are the defining feature** — see below.
+
+### Split (day colours are preserved, only labels/exercises change)
+| Day | Calisthenics focus | Colour |
+|-----|--------------------|--------|
+| Mon | Push | coral `#ff5c7a` |
+| Tue | Pull | azure `#4d9fff` |
+| Wed | Legs | amber `#ffb648` |
+| Thu | Core | violet `#a78bfa` |
+| Fri | Shoulders | emerald `#34d399` |
+| Sat | Full Body / Conditioning | cyan `#22d3ee` |
+
+### The progression model
+Each exercise is a **ladder of 4 rungs**, not a fixed movement. The user sits on a rung,
+and the card shows the level name with ▲/▼ controls plus the graduation criterion
+("3 × 12 clean reps → move up"). Rung choice is stored per pattern on-device, same
+mechanism as the saved weights (`wc-level-<pattern>`).
+
+**The goal setting drives the starting rung for free:** "get stronger" starts one rung
+harder with lower reps; "tone & endurance" starts one rung easier with higher reps.
+
+**This generalises back to the weights track later** — a ladder is a better progression
+model than "add 2.5 kg", and is a strong v10 candidate.
+
+### Exercise ladders (24 patterns × 4 rungs)
+**R2 is the v9.0 standard rung** — deliberately chosen at the accessible end so a true
+beginner can start on day one without hitting full push-ups or pull-ups immediately.
+
+**MON · PUSH**
+| Pattern | R1 easier | **R2 standard** | R3 | R4 advanced |
+|---|---|---|---|---|
+| Push-Up | Wall Push-Up | **Incline Push-Up** | Full Push-Up | Archer Push-Up |
+| Chest Dip | Bench Dip, feet on floor | **Bench Dip, feet raised** | Parallel Bar Dip | Weighted Dip |
+| Close-Grip Push-Up | Incline Close Push-Up | **Knee Diamond Push-Up** | Diamond Push-Up | Pseudo-Planche Push-Up |
+| Wide Push-Up | Incline Wide Push-Up | **Knee Wide Push-Up** | Wide Push-Up | Feet-Elevated Wide Push-Up |
+
+**TUE · PULL**
+| Pattern | R1 easier | **R2 standard** | R3 | R4 advanced |
+|---|---|---|---|---|
+| Pull-Up | Dead Hang | **Negative Pull-Up** | Full Pull-Up | Weighted / Archer Pull-Up |
+| Inverted Row | High-Bar Inverted Row | **Inverted Row, knees bent** | Inverted Row, legs straight | Feet-Elevated Inverted Row |
+| Chin-Up | Flexed-Arm Hang | **Band-Assisted Chin-Up** | Full Chin-Up | Weighted Chin-Up |
+| Scapular Pull | Scapular Shrug (standing) | **Scapular Pull from Hang** | Scapular Pull-Up | Weighted Scapular Pull |
+
+**WED · LEGS**
+| Pattern | R1 easier | **R2 standard** | R3 | R4 advanced |
+|---|---|---|---|---|
+| Squat | Box Squat | **Bodyweight Squat** | Bulgarian Split Squat | Pistol Squat |
+| Split Squat | Static Split Squat | **Reverse Lunge** | Walking Lunge | Jump Lunge |
+| Hip Hinge | Glute Bridge | **Single-Leg Glute Bridge** | Hip Thrust, feet raised | Nordic Curl (assisted) |
+| Calf Raise | Two-Leg Calf Raise | **Two-Leg Raise on a Step** | Single-Leg Calf Raise | Single-Leg Raise on a Step |
+
+**THU · CORE**  *(all four are timed holds → single image each)*
+| Pattern | R1 easier | **R2 standard** | R3 | R4 advanced |
+|---|---|---|---|---|
+| Plank | Knee Plank | **Forearm Plank** | Long-Lever Plank | RKC / Weighted Plank |
+| Leg Raise | Lying Knee Raise | **Lying Leg Raise** | Hanging Knee Raise | Hanging Leg Raise / L-Sit |
+| Side Plank | Knee Side Plank | **Side Plank** | Side Plank, top leg raised | Side Plank with Reach |
+| Hollow Body | Tuck Hollow Hold | **Hollow Body Hold** | Hollow Rock | Dragon Flag (negative) |
+
+**FRI · SHOULDERS**
+| Pattern | R1 easier | **R2 standard** | R3 | R4 advanced |
+|---|---|---|---|---|
+| Pike Push-Up | Incline Pike Push-Up | **Pike Push-Up** | Feet-Elevated Pike Push-Up | Handstand Push-Up |
+| Handstand Hold *(hold)* | Plank Shoulder Hold | **Wall Handstand Hold, chest-out** | Wall Handstand Hold, belly-in | Free Handstand Hold |
+| Bar Face Pull | Standing Band Face Pull | **High Inverted Face Pull** | Horizontal Face Pull | Feet-Elevated Face Pull |
+| Plank Shoulder Tap | Knee Shoulder Tap | **Plank Shoulder Tap** | Feet-Wide Shoulder Tap | Feet-Together Shoulder Tap |
+
+**SAT · FULL BODY / CONDITIONING**
+| Pattern | R1 easier | **R2 standard** | R3 | R4 advanced |
+|---|---|---|---|---|
+| Burpee | Step-Back Burpee | **Burpee, no push-up** | Full Burpee | Burpee Broad Jump |
+| Mountain Climber | Slow Mountain Climber | **Mountain Climber** | Cross-Body Climber | Sprinter Climber |
+| Bear Crawl | Bear Hold | **Bear Crawl Forward** | Bear Crawl Fwd/Back | Lateral Bear Crawl |
+| Superman Hold *(hold)* | Alternating Superman | **Superman Hold** | Superman with Arm Reach | Reverse Hyper Hold |
+
+### Phasing (art cost is the constraint)
+Every **rung** needs its own illustration, not every pattern — so the full 24 × 4 = 96
+exercises would need ~180 images. Phase it:
+- **v9.0 — the track ships.** R2 only: 24 exercises ≈ **43 images** (19 pairs + 5 holds).
+  Fully usable program, track switcher, ladder UI present with R2 preselected.
+- **v9.1 — easier rungs (R1).** Adds the true beginner on-ramp. ~43 more images.
+- **v9.2 — harder rungs (R3, R4).** Serves advanced users and no-gym travel days.
+
+### Build order for v9.0
+1. Exercise dataset + ladder data structure + `wc-track` / `wc-level-*` storage keys
+2. Track switcher in settings; day labels swap; Fuel card unchanged
+3. Ladder UI on the exercise card (level name, ▲/▼, graduation criterion)
+4. Anatomy-only rendering path for calisthenics (hide the 2D/3D toggle)
+5. Art batch (43 images) using the lessons in §6
+6. Verify with `_qa.html`, ship day by day as before
+
 ## 7. Local preview workflow (see before deploy)
 - **GitHub Desktop** (installed): File → Add Local Repository → `workout-coach-repo`. Use
   the Current-Branch dropdown to switch between `main` (live) and work branches; Changes tab
@@ -203,6 +315,7 @@ side-by-side like the reference screenshot.
 - **Common-mistakes demos** — a "wrong form" toggle showing the error in red, then correct.
 - **Warm-up / cool-down** as animated first-class items.
 - **Slow-mo / scrub** control on demos.
+- *(Calisthenics moved out of backlog — now planned as v9, see §6b.)*
 - **Equipment substitutions + equipment criterion** (adaptive-plan v-next).
 - **Experience-level criterion** (scales sets/complexity).
 - **Skinned-mesh 3D body** (smoother than capsules) — was a v5.2 candidate.
