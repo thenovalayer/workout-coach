@@ -8,24 +8,31 @@ h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#8b93a7;mar
 .name{font-size:10px;font-weight:700;text-align:center;margin-bottom:2px}
 .pair{display:flex;gap:2px}
 figure{margin:0;text-align:center}
-figure img{width:108px;height:108px;object-fit:contain;background:#12151e;border-radius:4px;display:block}
+figure img{width:150px;height:150px;object-fit:contain;background:#12151e;border-radius:4px;display:block}
 figcaption{font-size:9px;color:#8b93a7}
 </style></head><body>
 <div id="out"></div>
 <script>
-const SETS={
+// ?set=review  -> just the newly replaced ones, larger
+const p=new URLSearchParams(location.search);
+const REVIEW={"Just replaced":["bulgarian-split-squat","romanian-deadlift","lateral-raises","decline-bench-press"]};
+const ALL={
+"Mon · Chest":["flat-bench-press","incline-bench-press","decline-bench-press","dumbbell-flyes","pullovers"],
+"Tue · Back":["deadlift","bent-over-row","one-arm-row","pullovers-lat"],
+"Wed · Shoulders":["overhead-press","lateral-raises","upright-row","rear-delt-fly"],
 "Thu · Arms":["ez-bar-curl","hammer-curls","skullcrushers","concentration-curl","overhead-triceps-extension"],
 "Fri · Legs":["squats","romanian-deadlift","lunges","bulgarian-split-squat","calf-raises"],
 "Sat · Core":["plank-hold","russian-twists","leg-raises","crunches","farmers-walk"]
 };
+const SETS = p.get('set')==='review' ? REVIEW : ALL;
 const SINGLE=new Set(["plank-hold","farmers-walk"]);
 let h="";
 for(const [day,list] of Object.entries(SETS)){
   h+=`<h2>${day}</h2><div class="grid">`;
   for(const s of list){
     h+=`<div class="row"><div class="name">${s}</div><div class="pair">
-      <figure><img src="assets/${s}-a.jpeg"><figcaption>A start</figcaption></figure>`;
-    if(!SINGLE.has(s)) h+=`<figure><img src="assets/${s}-b.jpeg"><figcaption>B end</figcaption></figure>`;
+      <figure><img src="assets/${s}-a.jpeg?t=${Date.now()}"><figcaption>A start</figcaption></figure>`;
+    if(!SINGLE.has(s)) h+=`<figure><img src="assets/${s}-b.jpeg?t=${Date.now()}"><figcaption>B end</figcaption></figure>`;
     h+=`</div></div>`;
   }
   h+=`</div>`;
