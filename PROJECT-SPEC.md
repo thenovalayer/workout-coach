@@ -5,7 +5,8 @@
 > in progress, and what's parked. Read this first in any new session instead of
 > reconstructing context from chat. Keep it updated when decisions change.
 >
-> **Last updated:** 2026-08-12 (v8 LIVE — anatomy complete; v9 calisthenics planned, see §6b)
+> **Last updated:** 2026-08-28 (v8 LIVE — anatomy complete; v9 calisthenics 2D/3D demos
+> implemented on `v9-calisthenics`, not yet deployed — see §6b)
 
 ---
 
@@ -201,10 +202,41 @@ swap.
   are the documented no-purchase fallback.
 - **Two tracks coexist via a switcher in settings** (Weights / Calisthenics), next to goal
   and session length. Not separate day tabs, not a hybrid mode.
-- **Anatomy-art-only for calisthenics.** The 2D/3D engines run on hand-authored pose data
-  per exercise (the bulk of the v1–v5 effort); authoring ~24 new poses for both engines is
-  not worth it now that anatomy art is the default everywhere. The stage toggle simply
-  won't render on calisthenics exercises.
+- **[REVISED 2026-08-28] 2D (and 3D, for free) ship now; anatomy art layers in later.**
+  Originally scoped anatomy-art-only (see history below) so art generation wouldn't be
+  blocking. The user reversed that: don't hold development on art arriving "over a
+  period" — get the 2D stick-figure demo working now the same way the weights track
+  works. Implemented: every pattern has a hand-authored 2D pose demo (`demo`/`rDemo` in
+  the `CALIS` data — `rDemo[i]` overrides the pattern's default shape only for a rung
+  whose body position genuinely differs, e.g. Wall Push-Up vs floor Push-Up, or Dead
+  Hang vs a dynamic Pull-Up). Because the 3D rig consumes the *same* pose data as 2D
+  (`pose3()` just spreads it through), 3D came along for free — the stage toggle now
+  cycles anatomy → 3D → 2D per exercise exactly like the weights track, defaulting to 2D
+  until `ANATOMY_ART` gets an entry for that exercise name. New static props were added
+  for calisthenics-only equipment: `hbar` (doorway pull-up bar), `lowbar` (inverted row),
+  `wall` (wall push-up / handstand), `dipbars` (parallel bar dip).
+  Known simplifications, acceptable for a stick-figure demo, revisit only if it reads
+  wrong in practice: **Side Plank** is drawn as a diagonal lean (the rig is a strict
+  side-view, so a true perpendicular side-plank camera isn't representable) — same
+  compromise applies to nothing else. **Bench Dip** shows the figure seated on the
+  bench rather than clearly in front of it with hands behind. Some rungs deliberately
+  *reuse* their pattern's default shape rather than getting a bespoke pose where the
+  extra detail (single-arm, knee-on-ground, added weight) isn't very visible at this
+  abstraction level — e.g. Archer Push-Up reuses Full Push-Up's shape, Weighted Pull-Up
+  reuses Full Pull-Up's. The original "not worth it" reasoning below still explains why
+  this wasn't done for v9.0 initially — it's a genuinely large hand-authoring task (~15
+  new pose shapes, verified visually via a temporary QA grid, same as the art `_qa.html`
+  workflow) — it just turned out to be worth doing once unblocking development mattered
+  more than the effort. Also fixed in passing while testing this in workout mode: the
+  in-workout header and the "day complete" screen were reading `W.day.name` (the weights
+  label) instead of `dayLabel(W.day)`, so a calisthenics workout showed the weights-track
+  day name (e.g. "Legs" on a Friday Shoulders session) — pre-existing since v9.0, unrelated
+  to the pose work, now uses `dayLabel()` in both places.
+  <details><summary>Original v9.0 reasoning (superseded)</summary>Anatomy-art-only for
+  calisthenics. The 2D/3D engines run on hand-authored pose data per exercise (the bulk
+  of the v1–v5 effort); authoring ~24 new poses for both engines was judged not worth it
+  while anatomy art was the default everywhere. The stage toggle didn't render on
+  calisthenics exercises.</details>
 - **Progression ladders are the defining feature** — see below.
 
 ### Split (day colours are preserved, only labels/exercises change)
@@ -293,8 +325,10 @@ exercises would need ~180 images. Phase it:
 1. Exercise dataset + ladder data structure + `wc-track` / `wc-level-*` storage keys
 2. Track switcher in settings; day labels swap; Fuel card unchanged
 3. Ladder UI on the exercise card (level name, ▲/▼, graduation criterion)
-4. Anatomy-only rendering path for calisthenics (hide the 2D/3D toggle)
-5. Art batch (43 images) using the lessons in §6
+4. ~~Anatomy-only rendering path for calisthenics (hide the 2D/3D toggle)~~ — superseded
+   2026-08-28: 2D/3D pose demos implemented for all 24 patterns instead, see decision above
+5. Art batch (43 images) using the lessons in §6 — now layers on top of the 2D/3D demos
+   per exercise as it arrives, rather than being the only view
 6. Verify with `_qa.html`, ship day by day as before
 
 ## 7. Local preview workflow (see before deploy)
